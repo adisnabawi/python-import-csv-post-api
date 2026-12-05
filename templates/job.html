@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Import progress · CSV import{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('index') }}">← All imports</a></p>
+{% if not job %}
+<section class="card">
+  <h1>Import not found</h1>
+  <p class="muted">It may have been removed after the app restarted. Imports are kept in memory only.</p>
+</section>
+{% else %}
+<section class="card" id="job" data-job-id="{{ job.id }}">
+  <div class="job-head">
+    <h1>{% if job.dry_run %}Dry run{% else %}Import{% endif %}</h1>
+    <span class="badge" id="status">{{ job.status }}</span>
+  </div>
+  <p class="muted" id="job-files">{{ job.files|join(', ') }}</p>
+
+  <progress id="bar" max="1" value="0"></progress>
+  <p class="progress-text" id="progress-text">Starting…</p>
+
+  <dl class="stats">
+    <div><dt>{% if job.dry_run %}Previewed{% else %}Sent{% endif %}</dt><dd id="sent">0</dd></div>
+    <div><dt>Failed</dt><dd id="failed">0</dd></div>
+    <div><dt>Total rows</dt><dd id="total">–</dd></div>
+    <div><dt>Files skipped</dt><dd id="skipped">0</dd></div>
+  </dl>
+  <p class="muted small" id="current"></p>
+
+  <button class="btn btn-danger" id="cancel" type="button">Stop import</button>
+
+  <h2>Files</h2>
+  <table class="files">
+    <thead><tr><th>File</th><th>Mapping</th><th class="num">{% if job.dry_run %}Previewed{% else %}Sent{% endif %}</th><th class="num">Failed</th><th>Status</th></tr></thead>
+    <tbody id="file-stats"></tbody>
+  </table>
+
+  <h2>Log</h2>
+  <label class="check small"><input type="checkbox" id="errors-only"> Show errors only</label>
+  <p class="muted small">Shows the latest 500 lines, plus up to 1,000 errors.</p>
+  <ol class="log" id="log" aria-live="polite"></ol>
+</section>
+{% endif %}
+{% endblock %}

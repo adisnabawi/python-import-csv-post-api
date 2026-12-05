@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="layout">
+  <section class="card">
+    <h1>New import</h1>
+    <form id="import-form" novalidate
+          data-presets='{{ presets|tojson }}'
+          data-delimiter-default=",">
+
+      <fieldset>
+        <legend>1. Choose files</legend>
+        <label class="dropzone" id="dropzone">
+          <input type="file" name="files" id="files" accept=".csv,text/csv" multiple>
+          <strong>Drop CSV files here</strong> or click to choose
+          <span class="muted small">Up to {{ max_files }} files, {{ max_upload_mb }} MB in total</span>
+        </label>
+        <ul class="file-list" id="file-list"></ul>
+
+        {% if data_files %}
+        <p class="sub">Or use files already on the server ({{ data_dir_name }}/)</p>
+        <ul class="checks">
+          {% for name in data_files %}
+          <li><label><input type="checkbox" name="data_files" value="{{ name }}"> {{ name }}</label></li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+      </fieldset>
+
+      <fieldset>
+        <legend>2. Map columns</legend>
+        <label class="field">
+          <span>Mapping</span>
+          <select name="preset" id="preset">
+            <option value="auto" selected>Auto-detect for each file</option>
+            {% for name in presets %}
+            <option value="{{ name }}">Preset: {{ name }}</option>
+            {% endfor %}
+            <option value="custom">Custom</option>
+          </select>
+        </label>
+        <p class="muted small" id="preset-hint">Each file uses the preset whose columns it has ({{ presets|join(', ') }}).</p>
+        <label class="field" id="mapping-field">
+          <span>API field = CSV column, one per line</span>
+          <textarea name="mapping" id="mapping" rows="5" spellcheck="false" placeholder="score=Score"></textarea>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>3. Send</legend>
+        {% if api_url %}
+        <p class="target">Rows are sent to <code>{{ api_url }}</code>
+          {%- if has_token %} with the server's access token{% else %} without an access token{% endif %}.</p>
+        {% else %}
+        <p class="alert alert-warn">No API URL is set up on the server, so only a dry run is possible.
+          Set <code>API_URL</code> and restart the app to send data.</p>
+        {% endif %}
+        {% if allow_override %}
+        <label class="field">
+          <span>API URL (optional, overrides the server setting)</span>
+          <input type="url" name="url" placeholder="https://example.com/api" autocomplete="off">
+        </label>
+        <label class="field">
+          <span>Access token (optional, overrides the server setting)</span>
+          <input type="password" name="token" autocomplete="new-password">
+        </label>
+        {% endif %}
+
+        {% if api_url or allow_override %}
+        <label class="check"><input type="checkbox" name="dry_run" id="dry-run" checked>
+          Dry run: preview the rows without sending anything</label>
+        {% else %}
+        <input type="hidden" name="dry_run" value="on">
+        <label class="check"><input type="checkbox" checked disabled> Dry run (required)</label>
+        {% endif %}
+
+        <details class="advanced">
+          <summary>Advanced options</summary>
+          <div class="grid">
+            <label class="field"><span>Delimiter</span>
+              <select name="delimiter" id="delimiter">
+                {% for value, label in delimiters.items() %}
+                <option value="{{ value }}"{% if value == ',' %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </label>
+            <label class="field"><span>Encoding</span>
+              <select name="encoding">
+                {% for e in encodings %}<option value="{{ e }}">{{ e }}</option>{% endfor %}
+              </select>
+            </label>
+            <label class="field"><span>Token field</span>
+              <input name="token_field" value="access_key" maxlength="100"></label>
+            <label class="field"><span>Row limit</span>
+              <input type="number" name="limit" min="1" placeholder="All rows"></label>
+            <label class="field"><span>Delay between rows (s)</span>
+              <input type="number" name="delay" min="0" max="60" step="0.1" value="0"></label>
+            <label class="field"><span>Retries</span>
+              <input type="number" name="retries" min="0" max="5" value="2"></label>
+            <label class="field"><span>Timeout (s)</span>
+              <input type="number" name="timeout" min="1" max="120" value="10"></label>
+          </div>
+          <label class="check"><input type="checkbox" name="as_json"> Send JSON instead of form data</label>
+        </details>
+      </fieldset>
+
+      <p class="alert alert-error" id="form-error" role="alert" hidden></p>
+      <button class="btn btn-primary" type="submit" id="start">Start import</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Recent imports</h2>
+    <p class="muted" id="jobs-empty">No imports yet.</p>
+    <ul class="jobs" id="jobs"></ul>
+  </section>
+</div>
+{% endblock %}
