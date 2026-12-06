@@ -99,7 +99,8 @@ def main(argv=None):
 
     settings = Settings(
         url=args.url, token=args.token, token_field=args.token_field,
-        mapping=args.mapping, mapping_label=args.mapping_label, delimiter=args.delimiter, encoding=args.encoding,
+        mapping=args.mapping, mapping_label=args.mapping_label,
+        delimiter=args.delimiter, encoding=args.encoding,
         as_json=args.json, timeout=args.timeout, retries=args.retries,
         delay=args.delay, limit=args.limit, dry_run=args.dry_run,
     )

@@ -5,7 +5,7 @@ Reads rows from CSV files, maps columns to API fields and POSTs each row.
 
 import csv
 import time
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Dict, Iterable, Iterator, List, Optional, Tuple
 
