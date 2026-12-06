@@ -33,8 +33,7 @@ from functools import wraps
 from pathlib import Path
 from urllib.parse import urlparse
 
-from flask import (Flask, jsonify, redirect, render_template, request, session,
-                   url_for)
+from flask import Flask, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.utils import secure_filename
 
 import csvpost
@@ -354,7 +353,8 @@ def create_app(password, data_dir=None, api_url=None, api_token=None,
                 throttle.fail(key)
                 time.sleep(0.5)
                 error = "Wrong password."
-        return render_template("login.html", error=error), (401 if error and request.method == "POST" else 200)
+        status = 401 if error and request.method == "POST" else 200
+        return render_template("login.html", error=error), status
 
     @app.post("/logout")
     def logout():
@@ -418,7 +418,7 @@ def create_app(password, data_dir=None, api_url=None, api_token=None,
         try:
             value = kind(raw)
         except ValueError:
-            raise ValueError(f"{label} must be a number.")
+            raise ValueError(f"{label} must be a number.") from None
         if not lo <= value <= hi:
             raise ValueError(f"{label} must be between {lo} and {hi}.")
         return value
