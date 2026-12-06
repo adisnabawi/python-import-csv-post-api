@@ -4,6 +4,13 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # These versions no longer support Python 3.9, which this project still
+      # supports. Remove these rules when the minimum Python version is raised.
+      - dependency-name: pytest
+        versions: [">=9"]
+      - dependency-name: requests
+        versions: [">=2.34"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
